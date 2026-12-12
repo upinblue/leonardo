@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 While the major version is 0, any minor version may change resource keys, APIs or token values.
 
+## [Unreleased]
+
+### Fixed
+
+- The Claude Code plugin has the version 0.1.1. Release 0.1.1 changed its README but kept the version 0.1.0, so
+  installed copies were never updated and still told users to install `leonardo-check` from GitHub Packages with a
+  personal access token. `claude plugin update leonardo@upinblue` now brings the README that installs it from
+  nuget.org.
+
 ## [0.1.1] - 2026-11-23
 
 First version on nuget.org. The repository is public.
@@ -80,5 +89,6 @@ Decisions made before the first release (stage 10), compared with the previews o
   added to the app target (the generated colors are looked up in the main bundle).
 - The packages are published to nuget.org with Trusted Publishing (see `docs/publishing.md`).
 
+[Unreleased]: https://github.com/upinblue/leonardo/compare/v0.1.1...HEAD
 [0.1.1]: https://github.com/upinblue/leonardo/releases/tag/v0.1.1
 [0.1.0]: https://github.com/upinblue/leonardo/releases/tag/v0.1.0
