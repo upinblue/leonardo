@@ -24,7 +24,9 @@ package READMEs are `src/UpInBlue.Leonardo.WinUI/README.md`, `src/UpInBlue.Leona
 1. Work on an up-to-date `main` with a clean working tree. Every stage that belongs into the release is merged.
 2. Check the version in `build/Packaging.props` (`VersionPrefix`). Versions follow semantic versioning; a version that
    was pushed once can never be pushed again, so a fix always gets a new version.
-3. In `CHANGELOG.md`, replace `Unreleased` next to the version with today's date (`YYYY-MM-DD`). Merge that change
+3. If anything in `claude/` changed since the last release, set `version` in `claude/.claude-plugin/plugin.json` to
+   the new version. Claude Code updates an installed plugin only when this version changes.
+4. In `CHANGELOG.md`, replace `Unreleased` next to the version with today's date (`YYYY-MM-DD`). Merge that change
    through a pull request like any other.
 
 ## 2. Build, test and pack
@@ -93,11 +95,11 @@ One-time setup:
 For every release, after step 1 is merged:
 
 ```powershell
-git tag -a v0.1.1 -m "Leonardo 0.1.1"
+git tag -a v0.2.0 -m "Leonardo 0.2.0"
 ```
 
 ```powershell
-git push origin v0.1.1
+git push origin v0.2.0
 ```
 
 The workflow runs tests and the token check, packs, waits for the approval in the environment `nuget`, and pushes all
