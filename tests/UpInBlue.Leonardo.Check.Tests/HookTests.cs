@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace UpInBlue.Leonardo.Check.Tests;
@@ -105,6 +107,32 @@ public sealed class HookTests
         var result = Run(json, ".a { color: red; }");
 
         Assert.Contains("web/app.css:1:", result.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ExecuteReadsAndWritesUtf8SoNonAsciiPathsSurvive()
+    {
+        // Raw UTF-8 in the JSON, as Claude Code sends it (no \u00f6 escapes).
+        const string path = "C:/Temp/Jörg/probe.css";
+        var json = JsonSerializer.Serialize(
+            new { cwd = "C:/Temp", tool_name = "Write", tool_input = new { file_path = path, content = "x" } },
+            new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        Assert.Contains("Jörg", json, StringComparison.Ordinal);
+
+        using var input = new MemoryStream(new UTF8Encoding(false).GetBytes(json));
+        using var error = new MemoryStream();
+
+        string? requestedPath = null;
+        var exitCode = Hook.Execute(input, error, p =>
+        {
+            requestedPath = p;
+            return ".x {\n  color: #ffffff;\n}\n";
+        });
+
+        Assert.EndsWith("Jörg/probe.css", requestedPath?.Replace('\\', '/'), StringComparison.Ordinal);
+        Assert.Equal(Hook.FindingsExitCode, exitCode);
+        var message = new UTF8Encoding(false).GetString(error.ToArray());
+        Assert.Contains("Jörg/probe.css:2: LEO001", message, StringComparison.Ordinal);
     }
 
     [Fact]

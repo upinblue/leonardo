@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 While the major version is 0, any minor version may change resource keys, APIs or token values.
 
+## [Unreleased]
+
+### Fixed
+
+- `leonardo-check --hook` no longer skips files whose path contains non-ASCII characters on Windows (#18). It read the
+  event from standard input with the console code page instead of UTF-8, so `C:\Users\Jörg\app` was not found and
+  no finding was reported. Standard input and standard error are now read and written as UTF-8.
+
 ## [0.1.1] - 2026-11-23
 
 First version on nuget.org. The repository is public.
@@ -80,5 +88,6 @@ Decisions made before the first release (stage 10), compared with the previews o
   added to the app target (the generated colors are looked up in the main bundle).
 - The packages are published to nuget.org with Trusted Publishing (see `docs/publishing.md`).
 
+[Unreleased]: https://github.com/upinblue/leonardo/compare/v0.1.1...HEAD
 [0.1.1]: https://github.com/upinblue/leonardo/releases/tag/v0.1.1
 [0.1.0]: https://github.com/upinblue/leonardo/releases/tag/v0.1.0

@@ -37,13 +37,10 @@ if (args.Contains("--rules"))
 
 if (args.Contains("--hook"))
 {
-    var result = Hook.Run(Console.In.ReadToEnd(), path => File.Exists(path) ? File.ReadAllText(path) : null);
-    if (result.Message.Length > 0)
-    {
-        Console.Error.WriteLine(result.Message);
-    }
-
-    return result.ExitCode;
+    return Hook.Execute(
+        Console.OpenStandardInput(),
+        Console.OpenStandardError(),
+        path => File.Exists(path) ? File.ReadAllText(path) : null);
 }
 
 var paths = args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();

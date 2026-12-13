@@ -23,6 +23,36 @@ internal static class Hook
     public sealed record Result(int ExitCode, string Message);
 
     /// <summary>
+    /// Runs the hook on the standard streams: reads the event from <paramref name="input"/> and writes the message to
+    /// <paramref name="error"/>, both as UTF-8, and returns the exit code.
+    /// </summary>
+    /// <remarks>
+    /// Claude Code sends the event as UTF-8 and reads standard error as UTF-8. <c>Console.In</c> and
+    /// <c>Console.Error</c> use the console code page on Windows (850 on a German system), which garbles non-ASCII
+    /// characters in file paths, so the streams are read and written directly.
+    /// </remarks>
+    /// <param name="input">Standard input.</param>
+    /// <param name="error">Standard error.</param>
+    /// <param name="readFile">Reads a file; null when it does not exist.</param>
+    public static int Execute(Stream input, Stream error, Func<string, string?> readFile)
+    {
+        string eventJson;
+        using (var reader = new StreamReader(input, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true, leaveOpen: true))
+        {
+            eventJson = reader.ReadToEnd();
+        }
+
+        var result = Run(eventJson, readFile);
+        if (result.Message.Length > 0)
+        {
+            using var writer = new StreamWriter(error, new UTF8Encoding(false), leaveOpen: true);
+            writer.WriteLine(result.Message);
+        }
+
+        return result.ExitCode;
+    }
+
+    /// <summary>
     /// Runs the hook for one event.
     /// </summary>
     /// <param name="eventJson">The JSON Claude Code passes on standard input.</param>
